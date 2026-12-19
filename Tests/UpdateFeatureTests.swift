@@ -451,7 +451,12 @@ enum UpdateFeatureTests {
             .micMute: "Mic Mute",
             .diskImageInstaller: "Disk Image Installer",
         ]
-        let featureSearchItems = SettingsSearchSupport.featureItems(language: .enUS) { feature in
+        let offeredItems = SettingsSearchSupport.featureItems(language: .enUS) { $0.rawValue }
+        suite.expect(offeredItems.compactMap(\.feature) == AppFeature.allCases.filter(\.isOffered),
+                     "the default Settings search lists only Krio product features, in catalog order")
+        // Exercise generic routing and deduplication with the full catalog,
+        // including features not offered by this build.
+        let featureSearchItems = SettingsSearchSupport.featureItems(language: .enUS, features: AppFeature.allCases) { feature in
             settingsFeatureTitles[feature] ?? feature.rawValue
         }
         let expectedFeatureSearchDestinations: [(AppFeature, FeatureSettingsDestination)] = [
@@ -531,7 +536,7 @@ enum UpdateFeatureTests {
             SettingsSearchItem(id: .page(page), destination: FeatureSettingsDestination(page),
                                title: "Dedicated \(feature.rawValue) Page", icon: "gearshape")
         }
-        let actionCoveredFeatures = SettingsSearchSupport.featureItems(language: .enUS) {
+        let actionCoveredFeatures = SettingsSearchSupport.featureItems(language: .enUS, features: AppFeature.allCases) {
             "Generated \($0.rawValue) Feature"
         }.filter { item in
             actionCoveredMappings.contains { _, feature in item.id == .feature(feature) }
@@ -640,7 +645,7 @@ enum UpdateFeatureTests {
                     .init([WindowStageManagerStrings.localized(.enUS).title])])
         let windowLayoutItems = SettingsSearchSupport.combinedItems(
             pageItems: [windowLayoutPage],
-            featureItems: SettingsSearchSupport.featureItems(language: .enUS) { $0.rawValue })
+            featureItems: featureSearchItems)
         let mergedWindowLayout = windowLayoutItems.first { $0.id == .page(.windowLayout) }!
         let maximizerOnly: (AppFeature) -> Bool = { $0 == .windowMaximizer }
         let stageManagerMatches = SettingsSearchSupport.groupedMatchingItems(
@@ -974,7 +979,9 @@ enum UpdateFeatureTests {
         }
         suite.expect(installerScript.contains("BZM2M29QZX"),
                "installer accepts only the Developer ID for this team")
-        suite.expect(!installerScript.contains("3D485NHW29") && !installerScript.contains("spctl"),
+        let installerCommands = installerScript.components(separatedBy: .newlines)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
+        suite.expect(!installerScript.contains("3D485NHW29") && !installerCommands.contains { $0.contains("spctl") },
                "installer does not require the upstream team or a Gatekeeper assessment")
         let dmgVerification = installerScript.range(of: "DMG_VERIFY_REQ")
         let dmgMount = installerScript.range(of: "/usr/bin/hdiutil attach")
@@ -1150,6 +1157,9 @@ enum UpdateFeatureTests {
                "the beta channel offers the hotfix while the stable channel ignores it")
 
         // Release candidate selection
+        suite.expect(AppInfo.releaseURL(version: "3.4.13-rc.1").absoluteString
+                     == "https://github.com/Haotian14/Krio/releases/tag/v3.4.13-rc.1",
+                     "manual updates open the matching release, including prereleases")
         let dummyDMG = URL(string: "https://github.com/vorssaint/vorssaint-utils/releases/download/v3.3.4/Vorssaint.dmg")!
         let dummyBetaDMG = URL(string: "https://github.com/vorssaint/vorssaint-utils/releases/download/v3.3.4-beta.1/Vorssaint.dmg")!
 
@@ -1314,7 +1324,7 @@ enum UpdateFeatureTests {
         ### Fixed
         - Update preview stays focused on changes.
 
-        Signed with an Apple Developer ID and notarized by Apple, so it downloads and opens normally. Requires macOS 14 or later. Open the .dmg below and drag Vorssaint to Applications.
+        Signed with an Apple Developer ID and notarized by Apple, so it downloads and opens normally. Requires macOS 14 or later. Open the .dmg below and drag Krio to Applications.
         """
         let inAppUpdateBody = ReleaseNotes.inAppUpdateNotes(from: githubReleaseBodyWithFooter) ?? ""
         suite.expect(!inAppUpdateBody.contains("Signed with an Apple Developer ID"),

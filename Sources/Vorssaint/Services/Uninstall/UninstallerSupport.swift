@@ -229,7 +229,7 @@ enum UninstallerSupport {
         guard let rawBundleID = info["CFBundleIdentifier"] as? String,
               CleanerSupport.looksLikeBundleID(rawBundleID) else { return .failure(unreadable) }
         guard let bundleID = verifiedBundleID(rawBundleID) else {
-            return .failure(isOwnBundleID(rawBundleID) ? .thisApp : .sharedIdentifier)
+            return .failure(CleanerSupport.isOwnBundleID(rawBundleID) ? .thisApp : .sharedIdentifier)
         }
         let selectedURL = appURL.standardizedFileURL
         guard selectedURL == selectedURL.resolvingSymlinksInPath() else { return .failure(.link) }
@@ -897,13 +897,6 @@ enum UninstallerSupport {
         relative.split(separator: "/").reduce(root) {
             $0.appendingPathComponent(String($1), isDirectory: true)
         }
-    }
-
-    /// Vorssaint's own identifiers, among the protected ones.
-    private static func isOwnBundleID(_ id: String) -> Bool {
-        let lowered = id.lowercased()
-        return lowered == "com.vorssaint" || lowered.hasPrefix("com.vorssaint.")
-            || lowered.hasPrefix("vorss.")
     }
 
     private static func stripKnownSuffix(_ rawName: String) -> String {

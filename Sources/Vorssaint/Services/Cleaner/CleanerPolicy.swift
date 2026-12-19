@@ -83,7 +83,7 @@ enum CleanerPolicy {
         let lowered = name.lowercased()
         // A localization name is not evidence of disposable data. Keep the
         // leftover exclusion when the same entry is visited as caches or logs.
-        if lowered.hasSuffix(".localized") { return true }
+        if lowered.hasSuffix(".localized") || CleanerSupport.isOwnBundleID(name) { return true }
         if hiddenCachePrefixes.contains(where: { lowered.hasPrefix($0.lowercased()) }) { return true }
         // A plugin can keep its activation in a cache named for its bundle.
         // Other apps from the same vendor still have ordinary caches.

@@ -27,6 +27,7 @@ enum NotchKeyMonitorTests {
         var type = EventType.keyDown
         let window: Panel?
         let keyCode: UInt16
+        var locationInWindow = CGPoint.zero
         var modifierFlags: ModifierFlags = []
         var charactersIgnoringModifiers: String?
         static func addGlobalMonitorForEvents(matching: EventTypeMask, handler: @escaping (Self) -> Void) -> Any? { nil }
@@ -35,7 +36,10 @@ enum NotchKeyMonitorTests {
             return 1
         }
     }
-    final class Panel { var firstResponder: AnyObject? }
+    final class Panel {
+        var firstResponder: AnyObject?
+        func convertPoint(toScreen point: CGPoint) -> CGPoint { point }
+    }
     final class NSTextView {
         let isFieldEditor: Bool
         let delegate: AnyObject? = nil
@@ -100,6 +104,7 @@ enum NotchKeyMonitorTests {
         func toggleSections() { NotchKeyMonitorTests.actions.append("sections") }
         func select(_ module: NotchModule) { selected = module }
         func handleSectionKey(_ event: NSEvent) -> Bool { false }
+        func handleTexasHoldemKey(_ event: NSEvent) -> Bool { false }
         func handleScratchpadKey(_ event: NSEvent) -> Bool { false }
         func handleClipboardPasteKey(_ event: NSEvent) -> Bool { false }
         func ownsWindow(_ window: Panel?) -> Bool { window === panel }
@@ -114,6 +119,13 @@ enum NotchKeyMonitorTests {
         service.installEventMonitors()
         let click = NSEvent(type: .leftMouseDown, window: service.panel, keyCode: 0)
         _ = NSEvent.handler?(click)
+        suite.expect(actions == ["collapse"] && !service.clickedSinceOpening,
+                     "clicking the transparent panel margin collapses the island")
+        actions = []
+        service.windowHost?.underPointer = true
+        _ = NSEvent.handler?(click)
+        suite.expect(service.clickedSinceOpening && actions.isEmpty, "clicking the island keeps it open")
+        service.windowHost?.underPointer = false
         _ = NSEvent.handler?(NSEvent(window: Panel(), keyCode: 48))
         suite.expect(!service.showsKeyboardFocus,
                      "pointer input and keys in another window do not expose the island's automatic focus")

@@ -3222,7 +3222,7 @@ extension Strings {
         obWelcomeBullet3Body: "Switch windows by their icons. Music, lyrics, the clipboard and notifications sit in the notch.",
         obLanguageLabel: "Language",
         obStepAccessibilityTitle: "Accessibility",
-        obStepAccessibilityBody: "Used for the window switcher's shortcut, and for what the notch, screenshots and recordings do for you.",
+        obStepAccessibilityBody: "Used for the window switcher’s shortcut, and for what the notch, screenshots and recordings do for you.",
         obAccessibilityWhy: "It only reacts to keys and windows while you use those features. Nothing is recorded or sent anywhere.",
         obStepRecordingTitle: "Screen Recording",
         obStepRecordingBody: "Used for screenshots, recordings, and copying text off the screen.",

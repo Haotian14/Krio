@@ -594,6 +594,7 @@ def main():
     write("WindowServerCapture.swift", "import CoreGraphics\nimport CoreImage\nimport Foundation\n"
           + "extension WindowServerCaptureContract.Provider {\n"
           + "".join(declaration(preview_provider, prefix) for prefix in [
+              "    private func captureAge(", "    func orderedForPreviewRefresh(",
               "    func refreshPreviews(", "    static func captureViaWindowServer(", "    func cachedPreview(",
               "    private func store(", "    private static func rectifiedStripCapture(",
               "    private struct PreviewTarget {"])
@@ -2303,9 +2304,10 @@ def main():
     click_bodies = re.findall(
         r"(?:onCommit|onSelect): \{\n(\s+switcher\.select\(index: (?:index|entry\.offset)\)\n"
         r"\s+switcher\.commitSession\(\)\n)\s*\}", (ROOT / switcher).read_text())
-    click_names = ["clickCard", "clickPreview", "clickTitle", "clickAppIcon", "clickWindowIcon"]
+    click_names = ["clickCard", "clickWindowGrid", "clickAppGrid", "clickTitleRow",
+                   "clickPreview", "clickTitle", "clickAppIcon", "clickWindowIcon"]
     if len(click_bodies) != len(click_names):
-        raise ValueError("Expected all five switcher click callbacks")
+        raise ValueError(f"Expected {len(click_names)} switcher click callbacks, found {len(click_bodies)}")
     # Keep the real failure and publication paths on either side of port creation.
     worker = declaration(switcher_service, "    private func runEventTap()")
     registration = "userInfo: Unmanaged.passUnretained(self).toOpaque()\n            ) else {\n"
@@ -2366,6 +2368,8 @@ def main():
                                    "    private func handleShiftBackNavigation(", "    private func consumesShiftBackChordTab(",
                                    "    private func advanceSelection(", "    private func advanceAppSelection(",
                                    "    private func advanceWindowInSelectedApp(", "    private func moveSelection(",
+                                   "    private var showsIconGrid:", "    private var iconGridItemCount:",
+                                   "    private func moveIconGridSelection(",
                                    "    private func moveIconRowSelection(", "    private func printableSearchText(",
                                    "    private func sanitizedSearchInput(", "    private func appendSearchText(",
                                    "    private func removeLastSearchCharacter(", "    private func applySearchFilter(",
@@ -2382,10 +2386,10 @@ def main():
                                    "    private func iconRowIndex(", "    private func selectionIndex(forIconRowIndex",
                                    "    private func revealSelectedIconInVisibleRow(", "    private func beginIconRowEdgeHoverIfNeeded(",
                                    "    private func stepIconRowFromEdgeHover(", "    private func cancelIconRowEdgeHover("])
-          + "".join("func " + name + "(index: Int) {\n"
-                    + body.replace("switcher.", "self.").replace("entry.offset", "index") + "}\n"
+          + "static var clickCallbacks: [(name: String, click: (Service, Int) -> Void)] { [\n"
+          + "".join('("' + name + '", { switcher, index in\n' + body.replace("entry.offset", "index") + "}),\n"
                     for name, body in zip(click_names, click_bodies))
-          + "}\n"
+          + "] }\n}\n"
           + "".join("struct " + name + " {\nlet window: SwitcherItem\nvar minimalPreviews = false\nvar isHovering = false\n"
                     + declaration(switcher, "    private var showsCloseButton:", scope=scope).replace("private ", "", 1)
                     + "}\n" for name, scope in [
@@ -2427,7 +2431,7 @@ def main():
           + "}\nextension SwitcherSearchLayoutTests.Model {\n"
           + "typealias SwitcherGrid = SwitcherSearchLayoutTests.SwitcherGrid\n"
           + "".join(declaration(switcher_service, prefix).replace("private ", "", 1)
-                    for prefix in ["    private var currentPanelSize:", "    var searchTopInset:",
+                    for prefix in ["    private var showsIconGrid:", "    private var currentPanelSize:", "    var searchTopInset:",
                                    "    private func pinSearch()"])
           + "}\nextension SwitcherSearchLayoutTests.Host {\n"
           + "".join(f"typealias {name} = SwitcherSearchLayoutTests.{name}\n"
@@ -2435,7 +2439,8 @@ def main():
           + declaration(switcher, "    var body: some View {", scope="struct SwitcherView: View {")
               .replace("    var body:", "    @ViewBuilder var body:", 1)
           + "".join(declaration(switcher, prefix).replace("private ", "", 1)
-                    for prefix in ["    private var standardPanel:", "    private var iconRowPanel:",
+                    for prefix in ["    private var titleListPanel:", "    private var iconGridPanel:",
+                                   "    private var standardPanel:", "    private var iconRowPanel:",
                                    "    private var iconRowPanelSize:"])
           + declaration(switcher, "    private var searchChip:").replace("    private var", "    @ViewBuilder var", 1)
           + declaration(switcher, "    private var searchChipLabel:").replace("private ", "", 1)
@@ -2620,6 +2625,8 @@ def main():
                     .replace("private func", "func", 1).replace("UserDefaults.standard", "ReviewDefaults.current")
                     for prefix in refresh_methods)
           + "}\nextension ScreenshotSelectionRefreshContract.View {\n"
+          + declaration(selection, "    private func clearRecordingDraft()")
+          + declaration(selection, "    func confirmRecordingDraftIfReady()")
           + declaration(selection, "    func captureToolDidChange()")
           + declaration(selection, "    func setNotchCaptureControlsHeight(")
           + declaration(selection, "    func refreshFullScreenControlVisibility()")

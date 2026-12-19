@@ -555,9 +555,10 @@ enum FeatureCatalogTests {
         }
         let runtimeSource = (try? String(contentsOfFile: "Sources/Vorssaint/App/FeatureRuntime.swift",
                                          encoding: .utf8)) ?? ""
-        suite.expect(runtimeSource.contains(
-            "setAvailable(AppFeature.allCases, available, enablingFirstInstalls: false)"),
-               "install all makes features available without switching on their behavior")
+        let compactRuntime = runtimeSource.filter { !$0.isWhitespace }
+        suite.expect(compactRuntime.contains(
+            #"setAvailable(AppFeature.allCases.filter(\.isOffered),available,enablingFirstInstalls:false)"#),
+               "install all makes only offered features available without switching on their behavior")
         suite.expect(runtimeSource.contains(
             ".scrollZoom: { ScrollInverter.shared.syncWithPreferences() }"),
                "installing, relaunching, or removing Zoom re-syncs the shared scroll tap")

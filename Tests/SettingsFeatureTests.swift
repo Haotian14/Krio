@@ -191,7 +191,13 @@ enum SettingsFeatureTests {
                     commandID: String, shown: Bool = true, without missing: Set<AppFeature> = [],
                     language: AppLanguage = .enUS) {
             let strings = Strings.localized(language)
-            let items = SettingsDirectory.searchItems(strings, language: language, state: state())
+            var items = SettingsDirectory.searchItems(strings, language: language, state: state())
+            // This fixture enables the full feature set. Supply the two command
+            // targets used below that are absent from Krio's default catalog.
+            let extra: [AppFeature] = [.brightness, .notchCalendar]
+            items += SettingsSearchSupport.featureItems(language: language, features: extra.filter { !$0.isOffered }) {
+                $0.hubTitle(strings, hub: FeatureStrings.hub(language), language: language)
+            }
             let available = { (feature: AppFeature) in !missing.contains(feature) }
             let query = query ?? label
             let suggestions = SettingsSearchSupport.groupedMatchingItems(query: query, items: items, isAvailable: available)

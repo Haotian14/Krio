@@ -55,6 +55,10 @@ enum ScreenshotSelectionRefreshContract {
         var loupeImage: CGImage?
         var dragOrigin: CGPoint?
         var selection = CGRect.zero
+        var recordingDraft = false
+        var draftWindowID: CGWindowID?
+        var recordingGesture: Int?
+        let recordingConfirmHost = Host()
         var hoverPoint = CGPoint.zero
         var pointerIsInside = false
         var hoveredWindow: ScreenshotSupport.PickableWindow?

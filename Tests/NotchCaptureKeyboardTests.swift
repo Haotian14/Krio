@@ -17,7 +17,14 @@ enum NotchCaptureKeyboardContract {
         var overlayView = Overlay()
         let screenFrame = CGRect(x: 0, y: 0, width: 100, height: 100)
     }
-    final class Overlay { var isDragging = false }
+    final class Overlay {
+        var isDragging = false
+        var recordingDraft = false
+        func confirmRecordingDraftIfReady() -> Bool {
+            defer { recordingDraft = false }
+            return recordingDraft
+        }
+    }
     enum ShortcutCapture { static var isCapturing = false }
     struct NSEvent {
         static let mouseLocation = CGPoint(x: 23, y: 61)
@@ -171,6 +178,12 @@ enum NotchCaptureKeyboardTests {
         suite.expect(Event.handler?(enter) != nil && selection.actions.isEmpty,
                "Return activates the focused control instead of taking an unexpected full-screen capture")
         selection.screenCaptureOptions?.hasFocusedControl = false
+        let draftPanel = Contract.ScreenshotOverlayPanel()
+        draftPanel.overlayView.recordingDraft = true
+        selection.draggingPanel = draftPanel
+        suite.expect(Event.handler?(enter) == nil && !draftPanel.overlayView.recordingDraft && selection.actions.isEmpty,
+                     "Return confirms a recording draft before trying a full-display capture")
+        selection.draggingPanel = nil
         suite.expect(Event.handler?(enter) == nil && selection.actions == ["fullDisplay"],
                "Return still captures the display when no control owns it")
         selection.actions = []

@@ -285,16 +285,16 @@ enum ReleaseDigestTests {
         }
         let switcher = change("switcher", .new, [.switcher])
         let lyrics = change("lyrics", .fixed, [.notchLyrics])
-        let island = change("island", .changed, [.notch, .notchCalendar])
+        let island = change("island", .changed, [.notch, .notchTimer, .notchCalendar])
         let general = change("general", .fixed, [])
         let gpu = change("gpu", .fixed, [.monitorGPU])
-        let fans = change("fans", .fixed, [.fanControl])
+        let power = change("power", .fixed, [.monitorPower])
         let ports = change("ports", .new, [.portManager, .switcher])
         let installer = change("installer", .fixed, [.diskImageInstaller])
-        var panel = change("panel", .changed, [.keepAwake])
+        var panel = change("panel", .changed, [.scratchpad])
         panel.alsoAppWide = true
         let digest = ReleaseDigest(previousVersion: "3.4.1", version: "3.4.2", versions: ["3.4.2"], summary: nil,
-                                   changes: [switcher, lyrics, island, general, gpu, fans, ports, installer, panel])
+                                   changes: [switcher, lyrics, island, general, gpu, power, ports, installer, panel])
         let installed: Set<AppFeature> = [.switcher, .notch, .notchLyrics, .monitorGPU, .diskImageInstaller]
         let sections = WhatsNewSupport.sections(
             digest: digest, newFeatures: [.portManager], sidebarItems: items,
@@ -311,8 +311,8 @@ enum ReleaseDigestTests {
         suite.expect(sections.yourFeatures.first { $0.id == .settings(.feature(.switcher)) }?.changes == [switcher, ports],
                      "an entry naming a new feature still shows under the installed one beside it")
         suite.expect(sections.notInstalled.map(\.id)
-                        == [.notInstalled(.keepAwake), .notInstalled(.notchCalendar), .notInstalled(.fanControl)],
-                     "features this Mac does not have are listed one by one")
+                        == [.notInstalled(.scratchpad), .notInstalled(.notchTimer), .notInstalled(.monitorPower)],
+                     "only missing features offered by Krio are listed, in catalog order")
         suite.expect(sections.yourFeatures.last?.changes == [general, panel],
                      "an entry about a missing feature that also changes the whole app stays in General")
         suite.expect(sections.hasContentForYou && sections.changesForYou.count == 8,
@@ -326,7 +326,7 @@ enum ReleaseDigestTests {
                      "an island extension left installed without the island is not one of this Mac's features")
         let elsewhere = WhatsNewSupport.sections(
             digest: ReleaseDigest(previousVersion: "3.4.1", version: "3.4.2", versions: ["3.4.2"], summary: nil,
-                                  changes: [fans]),
+                                  changes: [power]),
             newFeatures: [], sidebarItems: items, isAvailable: { _ in false }, title: { $0.rawValue },
             generalTitle: "General")
         suite.expect(!elsewhere.hasContentForYou && elsewhere.notInstalled.count == 1,

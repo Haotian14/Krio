@@ -113,8 +113,9 @@ enum SettingsFileTests {
                          && defaults.stringArray(forKey: DefaultsKey.windowLayoutIgnoredApps) == pathsOnly,
                          "a partial linked plist changes only declared settings and keeps local snippets")
             suite.expect(features == [featureKey] && defaults.bool(forKey: featureKey)
-                         && defaults.bool(forKey: AppFeature.mixer.availabilityKey),
-                         "first-run onboarding keeps both the declared choice and unspecified essential features")
+                         && defaults.bool(forKey: AppFeature.switcher.availabilityKey)
+                         && !defaults.bool(forKey: AppFeature.mixer.availabilityKey),
+                         "first-run onboarding preserves declared choices and uses the Krio preset for other features")
             defaults.set("light", forKey: DefaultsKey.appearance)
             for flag in ["--export-settings", "--import-settings", "--selftest", "--uninstall",
                          SuperKeyMappingGuard.cleanupArgument, "--mouse-acceleration-cleanup"] {

@@ -122,8 +122,9 @@ enum SettingsSearchSupport {
     /// destination. Clipboard History uses its section name so it stays
     /// distinguishable from the containing Clipboard page.
     static func featureItems(language: AppLanguage,
+                             features: [AppFeature] = AppFeature.allCases.filter(\.isOffered),
                              title: (AppFeature) -> String) -> [SettingsSearchItem] {
-        AppFeature.allCases.filter(\.isOffered).map { feature in
+        features.map { feature in
             SettingsSearchItem(id: .feature(feature),
                                destination: feature.settingsDestination,
                                title: feature == .clipboardHistory

@@ -352,8 +352,11 @@ enum UpdateIntroFlowTests {
         UserDefaults.standard.set(UpdateHighlightsInfo.releaseVersion, forKey: DefaultsKey.updateHighlightsSeenVersion)
         nothingForYou.whatsNewHasContent = false
         launch(nothingForYou, previous: "3.4.0")
-        suite.expect(nothingForYou.shown == ["support"] && UserDefaults.standard.string(forKey: pendingKey) == nil,
-                     "an update with nothing for this Mac skips What's New and consumes it")
+        suite.expect(nothingForYou.shown == ["support"] && UserDefaults.standard.string(forKey: pendingKey) == "3.4.0",
+                     "an empty digest leaves the previous version pending for a later build")
+        nothingForYou.whatsNewHasContent = true
+        suite.expect(nothingForYou.showWhatsNewIfNeeded() && nothingForYou.shown.last == "whatsNew 3.4.0",
+                     "the guide can open once a later build includes relevant notes")
 
         let optedOut = reset("3.4.5")
         UserDefaults.standard.set(UpdateHighlightsInfo.releaseVersion, forKey: DefaultsKey.updateHighlightsSeenVersion)

@@ -333,6 +333,7 @@ enum SwitcherHoverSelectionTests {
         var iconRowModeEnabled: Bool { usesIconRowLayout && !simpleModeEnabled }
         var usesWindowRow = false
         var simpleModeEnabled = false
+        var showsTitleList = false
         var capturesPreviews: Bool { SwitcherSupport.capturesPreviews(simpleMode: simpleModeEnabled) }
         var grid = Grid()
         var iconRowLayout = Row()
@@ -449,20 +450,14 @@ enum SwitcherHoverSelectionTests {
         livePreference.select(index: 0)
         suite.expect(livePreference.selectedIndex == 3 && livePreference.hoveredWindowIndex == 4,
                      "an inactive session rejects selection even while entries are still present")
-        for click in 0..<5 {
+        for (name, click) in Service.clickCallbacks {
             let service = fresh()
             Pointer.mouseLocation.x += 10
             service.hoverSelect(index: 3)
             let expected = service.windows[4].id
-            switch click {
-            case 0: service.clickCard(index: 4)
-            case 1: service.clickPreview(index: 4)
-            case 2: service.clickTitle(index: 4)
-            case 3: service.clickAppIcon(index: 4)
-            default: service.clickWindowIcon(index: 4)
-            }
+            click(service, 4)
             suite.expect(Activator.activated == [expected] && !service.sessionActive,
-                         "production click callback \(click) opens the clicked item with hover ignored")
+                         "production click callback \(name) opens the clicked item with hover ignored")
         }
         let keyboard = fresh()
         Pointer.mouseLocation.x += 10

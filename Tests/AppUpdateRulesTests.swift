@@ -165,8 +165,10 @@ enum AppUpdateRulesContract {
         suite.expect(service.rules == kept, "a picked bundle without an identifier adds no rule")
         service.addExclusion(appAt: bundle("Empty", ["CFBundleIdentifier": ""]))
         suite.expect(service.rules == kept, "a picked bundle with an empty identifier adds no rule")
-        service.addExclusion(appAt: bundle("Vorssaint", ["CFBundleIdentifier": "com.krio.app"]))
-        suite.expect(service.rules == kept, "Vorssaint's own bundles never become exclusions")
+        for id in ["com.krio.app", "com.krio.app.dev", "com.vorssaint.app"] {
+            service.addExclusion(appAt: bundle(id, ["CFBundleIdentifier": id]))
+            suite.expect(service.rules == kept, "the app’s own bundle \(id) never becomes an exclusion")
+        }
         service.addExclusion(appAt: bundle("Spaced", ["CFBundleIdentifier": "com.example two"]))
         suite.expect(service.rules == kept, "a picked identifier with whitespace that a reload would drop adds no rule")
         service.addExclusion(appAt: bundle("Slashed", ["CFBundleIdentifier": "com.example/two"]))

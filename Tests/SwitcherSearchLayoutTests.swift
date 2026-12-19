@@ -8,7 +8,7 @@ import SwiftUI
 /// Geometry is measured without presenting a window or sending desktop input;
 /// the actual materials and foreground contrast still need visual validation.
 enum SwitcherSearchLayoutTests {
-    enum Mode: CaseIterable { case grid, icons, simpleApps, simpleWindows }
+    enum Mode: CaseIterable { case grid, icons, simpleApps, simpleWindows, titles }
     struct NSScreen { let visibleFrame: CGRect }
 
     final class Model: ObservableObject {
@@ -24,8 +24,10 @@ enum SwitcherSearchLayoutTests {
         var resizes = 0
         var resizedTo = CGSize.zero
         var usesIconRowLayout: Bool { mode != .grid }
-        var simpleModeEnabled: Bool { mode == .simpleApps || mode == .simpleWindows }
-        var usesWindowRow: Bool { mode == .simpleWindows }
+        var simpleModeEnabled: Bool { mode == .simpleApps || mode == .simpleWindows || showsTitleList }
+        var showsTitleList: Bool { mode == .titles }
+        var iconGridItemCount: Int { windows.count }
+        var usesWindowRow: Bool { mode == .simpleWindows || showsTitleList }
 
         init(mode: Mode, showsHints: Bool) {
             self.mode = mode
@@ -58,8 +60,8 @@ enum SwitcherSearchLayoutTests {
             switch mode {
             case .grid: return grid.panelSize
             case .icons: return iconRowLayout.panelSize
-            case .simpleApps: return iconRowLayout.simplePanelSize
-            case .simpleWindows: return iconRowLayout.simpleWindowPanelSize
+            case .simpleApps, .simpleWindows: return SwitcherSupport.IconGridMetrics.panelSize(itemCount: windows.count)
+            case .titles: return SwitcherSupport.TitleListMetrics.panelSize(itemCount: windows.count)
             }
         }
     }
@@ -111,6 +113,10 @@ enum SwitcherSearchLayoutTests {
         let minimalPreviews = false
         var iconRowMode: Bool { switcher.usesIconRowLayout }
         var simpleMode: Bool { switcher.simpleModeEnabled }
+        var titleList: Bool { switcher.showsTitleList }
+        var iconGridItemCount: Int { switcher.iconGridItemCount }
+        var iconGrid: some View { Probe(name: "content") }
+        var titleListRows: some View { Probe(name: "content") }
         var usesWindowRow: Bool { switcher.usesWindowRow }
         var iconRowContentWidth: CGFloat {
             switcher.iconRowLayout.contentWidth(simpleMode: simpleMode, windowRow: usesWindowRow)
@@ -190,10 +196,11 @@ enum SwitcherSearchLayoutTests {
                                      "\(name): no search preserves the content's original size")
                         checkLayout(suite, model: model, name: name, visible: false)
                         model.search("spot")
+                        let showsChip = !model.showsIconGrid
                         suite.expect(model.currentPanelSize.width == original.width
-                                     && model.currentPanelSize.height > original.height,
-                                     "\(name): typing reserves a header without changing content width")
-                        checkLayout(suite, model: model, name: name, visible: true)
+                                     && (showsChip ? model.currentPanelSize.height > original.height : model.currentPanelSize == original),
+                                     "\(name): typing reserves a header only for layouts with a search chip")
+                        checkLayout(suite, model: model, name: name, visible: showsChip)
                         model.search("")
                         suite.expect(model.currentPanelSize == original,
                                      "\(name): clearing an unpinned query restores the original size")
@@ -201,11 +208,11 @@ enum SwitcherSearchLayoutTests {
                         model.pinSearch()
                         suite.expect(model.isSearchPinned && model.recomputations == before.0 + 1
                                      && model.resizes == before.1 + 1 && model.resizedTo == model.currentPanelSize
-                                     && model.currentPanelSize.height > original.height,
+                                     && (showsChip ? model.currentPanelSize.height > original.height : model.currentPanelSize == original),
                                      "\(name): pinning an empty query recomputes and resizes immediately")
-                        checkLayout(suite, model: model, name: name + " pinned", visible: true)
+                        checkLayout(suite, model: model, name: name + " pinned", visible: showsChip)
                         model.search(String(repeating: "long query ", count: 6))
-                        checkLayout(suite, model: model, name: name + " long query", visible: true)
+                        checkLayout(suite, model: model, name: name + " long query", visible: showsChip)
                         let pinnedSize = model.currentPanelSize
                         model.search("")
                         suite.expect(model.currentPanelSize == pinnedSize,
@@ -296,7 +303,7 @@ enum SwitcherSearchLayoutTests {
         // panel's trailing edge. The simple window row has no strip above it
         // and keeps the panel's padding.
         if model.usesIconRowLayout, !model.windows.isEmpty,
-           model.mode != .simpleWindows {
+           model.mode == .icons {
             suite.expect(abs(search.maxX - content.maxX) < 0.5,
                          "\(name): the chip stops at the visible surface (\(search), \(content))")
         } else {

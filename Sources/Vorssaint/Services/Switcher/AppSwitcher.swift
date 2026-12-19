@@ -2395,12 +2395,15 @@ final class AppSwitcher: ObservableObject {
 
     var searchTopInset: CGFloat {
         if showsIconGrid { return 0 }
-        return SwitcherSearchLayout.topInset(
-            query: searchQuery,
-            isPinned: isSearchPinned,
-            contentPadding: usesIconRowLayout && !windows.isEmpty
-                ? SwitcherIconRowLayout.padding : SwitcherGrid.padding
-        )
+        let padding: CGFloat
+        if showsTitleList && !windows.isEmpty {
+            padding = SwitcherSupport.TitleListMetrics.padding
+        } else if usesIconRowLayout && !windows.isEmpty {
+            padding = SwitcherIconRowLayout.padding
+        } else {
+            padding = SwitcherGrid.padding
+        }
+        return SwitcherSearchLayout.topInset(query: searchQuery, isPinned: isSearchPinned, contentPadding: padding)
     }
 
     private var iconRowModeEnabled: Bool {

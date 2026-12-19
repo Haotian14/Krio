@@ -437,6 +437,12 @@ enum AppManagementFeatureTests {
                && CleanerSupport.isProtectedBundleID("group.com.apple.notes")
                && CleanerSupport.isProtectedBundleID("com.krio.app"),
                "system domains and this app can never be junk owners")
+        suite.expect(CleanerSupport.isProtectedBundleID("group.com.krio.app.dev")
+               && CleanerPolicy.isExcludedCacheEntry("com.krio.app")
+               && CleanerPolicy.isExcludedCacheEntry("com.krio.app.dev")
+               && !CleanerSupport.isProtectedBundleID("com.krio.appstore")
+               && !CleanerPolicy.isExcludedCacheEntry("com.krio.appstore"),
+               "Krio and its groups are protected without matching unrelated identifiers")
         suite.expect(!CleanerSupport.isProtectedBundleID("com.vendor.editor"),
                "third party identifiers are eligible for the leftover check")
         suite.expect(UninstallerSupport.verifiedBundleID("com.vendor.editor") == "com.vendor.editor"

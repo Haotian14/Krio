@@ -51,6 +51,14 @@ enum CleanerSupport {
         "org.swift",
     ]
 
+    /// Include both Krio variants, their helpers and the original app.
+    static func isOwnBundleID(_ id: String) -> Bool {
+        let lowered = id.lowercased()
+        return lowered == "com.krio.app" || lowered.hasPrefix("com.krio.app.")
+            || lowered == "com.vorssaint" || lowered.hasPrefix("com.vorssaint.")
+            || lowered.hasPrefix("vorss.")
+    }
+
     /// Bundle identifiers that must never be treated as junk owners, no
     /// matter what the installed-apps oracle says: the operating system's
     /// own domains (in any wrapping, including team prefixed group names
@@ -59,6 +67,7 @@ enum CleanerSupport {
         let lowered = id.lowercased()
         let wrapped = "." + lowered + "."
         if wrapped.contains(".com.apple.") || wrapped.contains(".com.vorssaint.")
+            || wrapped.contains(".com.krio.app.")
             || wrapped.contains(".developer.apple.") || wrapped.contains(".is.workflow.") {
             return true
         }

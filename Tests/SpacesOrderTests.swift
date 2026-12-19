@@ -568,16 +568,18 @@ enum SpacesOrderTests {
         (hold, dock) = make(.off, marker: absent)
         dock.changeAfterFirstRead = .on
         hold.syncWithPreferences()
+        // Sync installs the observer just after the first read. Stop sending
+        // notices as soon as the observer reads, before main publishes the
+        // toggle. Extra notices during publication can trigger extra reads.
+        let synced = dock.readSignals.wait(timeout: .now() + 3) == .success
         let noticeDeadline = Date().addingTimeInterval(3)
-        // Publication and recovery cleanup run on different queues. Wait for
-        // both before the next case reuses these preferences.
-        while (defaults.bool(forKey: enabled) || defaults.object(forKey: marker) != nil),
-              Date() < noticeDeadline {
+        var observed = false
+        while synced && !observed && Date() < noticeDeadline {
             NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.activeSpaceDidChangeNotification,
                                                        object: nil)
-            RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.02))
+            observed = dock.readSignals.wait(timeout: .now() + 0.02) == .success
         }
-        suite.expect(defaults.object(forKey: marker) == nil && !defaults.bool(forKey: enabled)
+        suite.expect(finishLetGo(observed) && defaults.object(forKey: marker) == nil && !defaults.bool(forKey: enabled)
                      && dock.events.isEmpty && dock.value == .on && dock.reads == 2,
                      "a Space change after rearranging is turned back on turns the feature off")
 
