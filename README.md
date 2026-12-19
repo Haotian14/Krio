@@ -2,7 +2,9 @@
 
 菜单栏里的一套 Mac 工具。需要 Apple 芯片，系统为 macOS 14 或更高版本。
 
-下载：[最新版本](https://github.com/Kristoper-sw/Krio/releases/latest)
+下载：[Haotian14/Krio 发布页](https://github.com/Haotian14/Krio/releases)
+
+这是基于 [Kristoper-sw/Krio](https://github.com/Kristoper-sw/Krio) 的非官方版本。应用和 DMG 使用临时签名，未经 Apple 公证，macOS 可能会阻止打开。请确认下载来源，再按发布页的说明核对 SHA-256 校验值。安装前请退出已有的 Krio，再将应用拖到“应用程序”。更新后可能需要重新授予权限。
 
 第一次打开会走出引导，并装上「Kris 推荐」。可以关掉其中某一项，列表之外的功能不能安装。没有账号，也没有订阅。
 
@@ -94,7 +96,7 @@
 
 没有统计，也没有崩溃上报。
 
-- 自动检查更新默认开着。启动后会问 GitHub 上的 Krio 仓库有没有新版本，有更新才下载磁盘镜像。可以在设置里关掉。
+- 默认自动检查 Haotian14/Krio 的新版本，可在设置里关闭。点击更新会打开对应的 GitHub 发布页，需手动下载并安装。
 - 在线歌词见上面。关掉之后不再把正在听的歌发出去。
 - AI 代理默认不安装在新电脑上。打开之后，价格表从公开的价目文件更新；额度由这台 Mac 上的 Claude Code 或 Codex 用它们自己的登录去查询。
 - 上传截图、上传录屏和发送反馈都要你亲手操作。这三项会把内容发到外部服务器。
@@ -104,7 +106,7 @@
 需要 Xcode 命令行工具。
 
 ```sh
-git clone https://github.com/Kristoper-sw/Krio.git
+git clone https://github.com/Haotian14/Krio.git
 cd Krio
 ./build.sh --dev
 ```
@@ -114,6 +116,18 @@ cd Krio
 ```sh
 ./build.sh
 ```
+
+## 发布版本
+
+在要发布的提交上创建标签，推送到 `Haotian14/Krio`。例如，先确认远端名称，再推送尚未使用的版本号。
+
+```sh
+git remote -v
+git tag v3.4.12
+git push https://github.com/Haotian14/Krio.git v3.4.12
+```
+
+[Krio release](https://github.com/Haotian14/Krio/actions/workflows/krio-release.yml) 从标签读取版本号，只修改构建机上的 Info.plist。构建和测试通过后，工作流会发布 DMG 和同名的 `.sha256` 文件。无需配置签名证书。使用 `v3.4.13-beta.1`、`v3.4.13-rc.1` 或 `v3.4.13-alpha.1` 这样的标签可发布预览版。
 
 ## 许可
 

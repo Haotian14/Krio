@@ -129,26 +129,23 @@ enum SelfTest {
         }
         let missingSymbol = "vorssaint.missing.symbol"
         if BlackHoleGlyph.customMark(named: missingSymbol) != nil
-            || BlackHoleGlyph.mark(symbolName: missingSymbol) !== BlackHoleGlyph.mark(symbolName: "") {
+            || BlackHoleGlyph.mark(symbolName: missingSymbol) !== BlackHoleGlyph.bundledMark {
             failures.append("unknown menu bar symbol does not fall back to the glyph")
         }
 
-        // Tools/MakeIcon.swift writes the glyph PNGs at BlackHoleGlyph.pointSize.
-        // Changing the canvas in one and not the other would squash the glyph.
-        // Asked for with no symbol name, since the glyph in use may be a
-        // symbol chosen in the menu bar settings.
+        // The default rainbow is a vector symbol. Verify the fallback PNGs
+        // themselves at both scales, independent of the current symbol.
         if Bundle.main.url(forResource: "MenuBarIcon", withExtension: "png") == nil {
             warnings.append("menu bar glyph asset not bundled")
-        } else if let rep = BlackHoleGlyph.mark(symbolName: "")?
-            .representations.min(by: { $0.pixelsWide < $1.pixelsWide }) {
-            if rep.pixelsWide != Int(BlackHoleGlyph.pointSize.width)
-                || rep.pixelsHigh != Int(BlackHoleGlyph.pointSize.height) {
-                failures.append("menu bar glyph is \(rep.pixelsWide)×\(rep.pixelsHigh) px at 1x, "
-                                + "expected \(Int(BlackHoleGlyph.pointSize.width))×"
-                                + "\(Int(BlackHoleGlyph.pointSize.height))")
-            }
         } else {
-            failures.append("menu bar glyph representations")
+            let reps = BlackHoleGlyph.bundledMark?.representations ?? []
+            for scale in [1, 2] {
+                let width = Int(BlackHoleGlyph.pointSize.width) * scale
+                let height = Int(BlackHoleGlyph.pointSize.height) * scale
+                if !reps.contains(where: { $0.pixelsWide == width && $0.pixelsHigh == height }) {
+                    failures.append("missing \(width)×\(height) menu bar glyph at \(scale)x")
+                }
+            }
         }
 
         for warning in warnings {

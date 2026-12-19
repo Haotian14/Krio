@@ -2745,7 +2745,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     /// The pre-install update preview, shown before any download from BOTH the
     /// Settings install button and the menu panel's update banner (the blue
     /// button most people use), so the changelog is seen first unless the
-    /// person chose to skip it. In the Developer build `downloadAndInstall()`
+    /// person chose to skip it. In the Developer build `openReleasePage()`
     /// is a no-op, so confirming is safe.
     func showUpdatePreview() {
         guard case let .available(version) = UpdateService.shared.state else { return }
@@ -2755,14 +2755,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             window.makeKeyAndOrderFront(nil)
             return
         }
-        // The panel stays open, so its banner shows the download's progress.
         guard UserDefaults.standard.bool(forKey: DefaultsKey.showReleaseNotesBeforeUpdate) else {
             if AppInfo.isDeveloperBuild {
                 // The Developer build never installs; say so instead of
                 // ignoring the click.
                 Self.updateLog.log("release notes skipped; the Developer build does not install updates")
             }
-            UpdateService.shared.downloadAndInstall()
+            UpdateService.shared.openReleasePage()
             return
         }
         closePopover()
@@ -2771,7 +2770,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             notes: UpdateService.shared.availableNotes,
             onUpdate: { [weak self] in
                 self?.updatePreviewWindow?.close()
-                UpdateService.shared.downloadAndInstall()
+                UpdateService.shared.openReleasePage()
             },
             onCancel: { [weak self] in
                 self?.updatePreviewWindow?.close()

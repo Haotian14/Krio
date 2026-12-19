@@ -54,9 +54,8 @@ struct UpdatePreviewView: View {
                 Spacer(minLength: 8)
                 Button(l10n.s.uninstallerCancel) { onCancel() }
                     .keyboardShortcut(.cancelAction)
-                Button(l10n.s.updateInstallButton) {
-                    // Saved only on Update: ticking the box and then cancelling
-                    // must not turn the next update into a silent install.
+                Button(l10n.s.viewOnGitHub) {
+                    // Save the preference only when opening the release page.
                     if skipNextTime {
                         UserDefaults.standard.set(false, forKey: DefaultsKey.showReleaseNotesBeforeUpdate)
                     }

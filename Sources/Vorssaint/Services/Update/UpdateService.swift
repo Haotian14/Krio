@@ -4,9 +4,8 @@
 import AppKit
 import Combine
 
-/// Checks GitHub Releases for a newer version and, when asked, downloads the
-/// release DMG and installs it over the running app. Self-update for an app
-/// distributed outside the App Store, with no third-party framework.
+/// Checks GitHub Releases for updates. Ad-hoc builds use manual installation
+/// because they have no stable Developer ID to authenticate a replacement.
 final class UpdateService: ObservableObject {
     static let shared = UpdateService()
 
@@ -235,9 +234,13 @@ final class UpdateService: ObservableObject {
         check(manual: false)
     }
 
-    // MARK: - Download & install
+    func openReleasePage() {
+        guard !AppInfo.isDeveloperBuild, case let .available(version) = state else { return }
+        NSWorkspace.shared.open(AppInfo.releaseURL(version: version))
+    }
 
-    func downloadAndInstall() {
+    // The original signed installer stays private and retains its pinned identity.
+    private func downloadAndInstall() {
         if AppInfo.isDeveloperBuild { return }  // never replace the local dev build over itself
         guard let downloadURL else { return }
         // Pre-flight BEFORE spending the download: a translocated app or one

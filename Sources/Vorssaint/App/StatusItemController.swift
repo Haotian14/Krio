@@ -1046,7 +1046,7 @@ enum BlackHoleGlyph {
 
     /// Both scale representations go into one NSImage — loading the 1x file
     /// alone would render blurry on Retina menu bars.
-    private static let base: NSImage? = {
+    static let bundledMark: NSImage? = {
         let image = NSImage(size: pointSize)
         for resource in ["MenuBarIcon", "MenuBarIcon@2x"] {
             guard let url = Bundle.main.url(forResource: resource, withExtension: "png"),
@@ -1074,7 +1074,7 @@ enum BlackHoleGlyph {
     /// none is chosen. The bundled glyph is only the last resort.
     static func mark(symbolName: String = BlackHoleGlyph.chosenSymbolName) -> NSImage? {
         let name = symbolName.isEmpty ? defaultSymbolName : symbolName
-        return customMark(named: name) ?? base
+        return customMark(named: name) ?? bundledMark
     }
 
     /// A system symbol on the canvas the active symbols use, or nil when

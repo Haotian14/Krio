@@ -135,6 +135,13 @@ rm -f "$OUT"
 hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -o "$OUT" -quiet
 
 echo "▸ Signing disk image…"
+if [[ "${KRIO_ADHOC_SIGNING:-0}" == 1 ]]; then
+    codesign --force --sign - "$OUT"
+    codesign --verify --strict "$OUT"
+    echo "✓ Ad-hoc DMG ready: $OUT"
+    exit 0
+fi
+
 DEVID="$(security find-identity -v -p codesigning 2>/dev/null \
     | grep 'Developer ID Application' \
     | head -1 \
