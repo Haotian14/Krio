@@ -42,8 +42,8 @@ struct NotchLevelSlider: NSViewRepresentable {
         slider.trackingChanged = { [weak coordinator = context.coordinator] editing in
             coordinator?.trackingChanged(editing)
         }
-        cell.trackingChanged = { [weak coordinator = context.coordinator] editing in
-            coordinator?.trackingChanged(editing)
+        cell.trackingChanged = { [weak slider] editing in
+            slider?.cellTrackingChanged(editing)
         }
         slider.cell = cell
         slider.isVertical = vertical
@@ -148,6 +148,7 @@ private final class NotchLevelControl: NSSlider, SliderScrollTarget {
     var trackingChanged: ((Bool) -> Void)?
     private var scroll = SliderScroll()
     private var scrolling = false
+    private var handlingMouseDown = false
     private var pendingScrollEvents: [NSEvent] = []
 
     func cancelScroll() {
@@ -167,8 +168,21 @@ private final class NotchLevelControl: NSSlider, SliderScrollTarget {
         if window == nil { cancelScroll() }
     }
 
+    func cellTrackingChanged(_ editing: Bool) {
+        if !handlingMouseDown { trackingChanged?(editing) }
+    }
+
     override func mouseDown(with event: NSEvent) {
         cancelScroll()
+        guard isEnabled else { return }
+        // AppKit can send a final action after the cell stops tracking.
+        // Keep it in the same edit as the rest of this mouse gesture.
+        handlingMouseDown = true
+        trackingChanged?(true)
+        defer {
+            handlingMouseDown = false
+            trackingChanged?(false)
+        }
         super.mouseDown(with: event)
     }
 
