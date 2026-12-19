@@ -468,6 +468,16 @@ enum CommandBarCatalog {
                 shortcut: roleShortcut(.scratchpad),
                 run: { _ in afterBeat { ScratchpadService.shared.show() } }))
         }
+        if AppFeature.texasHoldem.isAvailable {
+            let strings = FeatureStrings.texasHoldem(language)
+            entries.append(CommandBarEntry(
+                id: "action.texasHoldem",
+                title: strings.title,
+                subtitle: area(.texasHoldem, under: strings.title),
+                keywords: "poker holdem 德州扑克 德州撲克",
+                icon: .symbol(AppFeature.texasHoldem.symbolName),
+                run: { _ in afterBeat { MainActor.assumeIsolated { TexasHoldemService.shared.show() } } }))
+        }
         if AppFeature.cameraPreview.isAvailable {
             entries.append(CommandBarEntry(
                 id: "action.cameraPreview",

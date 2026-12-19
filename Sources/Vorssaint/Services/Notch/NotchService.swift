@@ -569,6 +569,10 @@ final class NotchService: ObservableObject {
         NotchKeepAwakeSupport.showsActivity() && KeepAwakeManager.shared.isActive
     }
 
+    var hasTexasHoldemActivity: Bool {
+        NotchSupport.routesTexasHoldem() && MainActor.assumeIsolated { TexasHoldemService.shared.hasLiveActivity }
+    }
+
     var compactActivity: NotchCompactActivity? {
         // A new song waiting for its notice is not drawn yet.
         activitySelection.current(available: awaitsTrackNotice ? compactActivities.filter { $0 != .music } : compactActivities)
@@ -577,7 +581,8 @@ final class NotchService: ObservableObject {
     var compactActivities: [NotchCompactActivity] {
         NotchSupport.compactActivities(timer: hasTimerActivity, watch: hasWatchActivity, downloads: hasDownloadActivity,
                                       agents: hasAgentActivity, calendar: hasCalendarActivity,
-                                      music: hasMusicActivity, keepAwake: hasKeepAwakeActivity)
+                                      music: hasMusicActivity, keepAwake: hasKeepAwakeActivity,
+                                      texasHoldem: hasTexasHoldemActivity)
     }
 
     var showsCompactActivityPicker: Bool {
@@ -703,6 +708,7 @@ final class NotchService: ObservableObject {
                                                     paired: companion != nil)
         // Its reading is a countdown like the timer's, so it takes the timer's wings.
         case .keepAwake: return geometry.compactTimerGeometry(showsDownloads: false, wing: keepAwakeStripWing(in: geometry))
+        case .texasHoldem: return geometry.compactTimerGeometry(showsDownloads: false, wing: 72)
         default: return geometry
         }
     }
@@ -1122,6 +1128,10 @@ final class NotchService: ObservableObject {
                 NotchKeepAwakeSupport.compactText(until: $0, now: Date(), locale: Locale(identifier: language.rawValue))
             }
             return layout.keepAwakeSurface(reading: reading, geometry: geometry)
+        case .texasHoldem:
+            let pot = MainActor.assumeIsolated { TexasHoldemService.shared.engine.pot }
+            let potText = FeatureStrings.texasHoldem(language).chips(pot)
+            return layout.keepAwakeSurface(reading: "Q♦7♥ \(potText)", geometry: geometry)
         }
     }
 
@@ -1907,6 +1917,13 @@ final class NotchService: ObservableObject {
         scratchpadFindSerial += 1
     }
 
+    private func handleTexasHoldemKey(_ event: NSEvent) -> Bool {
+        guard selected == .texasHoldem, !showingAppPanel, !showingSections, selectedMetric == nil else { return false }
+        guard event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty,
+              let key = event.charactersIgnoringModifiers?.lowercased() else { return false }
+        return MainActor.assumeIsolated { TexasHoldemService.shared.handleKey(key, isRepeat: event.isARepeat) }
+    }
+
     private func handleClipboardPasteKey(_ event: NSEvent) -> Bool {
         guard selected == .clipboard, !showingAppPanel, !showingSections, selectedMetric == nil else { return false }
         let commandOnly = event.modifierFlags.intersection([.command, .control, .option, .shift]) == .command
@@ -1962,6 +1979,15 @@ final class NotchService: ObservableObject {
         if toggle, expanded, selected == .scratchpad, !showingAppPanel, !showingSections, !showingCommandBar,
            selectedMetric == nil, let panel, panel.isKeyWindow || NSApp.keyWindow === panel { collapse() }
         else { open(.scratchpad) }
+        return true
+    }
+
+    @discardableResult
+    func showTexasHoldem(toggle: Bool = false) -> Bool {
+        guard NotchSupport.routesTexasHoldem(), acceptsUserInteraction else { return false }
+        if toggle, expanded, selected == .texasHoldem, !showingAppPanel, !showingSections, !showingCommandBar,
+           selectedMetric == nil { collapse() }
+        else { open(.texasHoldem) }
         return true
     }
 
@@ -4002,6 +4028,7 @@ final class NotchService: ObservableObject {
                 }
                 if self.handleSectionKey(event) { return nil }
                 if self.handleScratchpadKey(event) { return nil }
+                if self.handleTexasHoldemKey(event) { return nil }
                 if self.handleClipboardPasteKey(event) { return nil }
             }
             if event.type == .keyDown, event.window === self.panel, self.selected == .tools, !self.showingAppPanel, !self.showingSections {

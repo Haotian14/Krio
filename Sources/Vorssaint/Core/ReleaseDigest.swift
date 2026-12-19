@@ -194,7 +194,8 @@ enum WhatsNewInfo {
 
     /// Every feature that existed when this window began telling new features
     /// apart. Frozen on purpose: a feature added later is new to anyone who
-    /// updates from a version that never recorded what it knew.
+    /// updates from a version that never recorded what it knew. Texas Hold’em
+    /// is detected through the catalog below.
     static let featuresBeforeTracking: Set<String> = [
         "switcher", "dockPreview", "dockClick", "windowMaximizer", "windowLayout", "autoQuit", "spacesOrder",
         "scrollInverter", "scrollHorizontal", "focusFollowsMouse", "smoothScroll", "linearScroll",

@@ -240,6 +240,7 @@ struct NotchView: View {
             case .calendar: NotchCapsuleCalendarStrip(service: service, size: size)
             case .music: NotchCapsuleMusicStrip(service: service, size: size, interactive: true)
             case .keepAwake: NotchCapsuleKeepAwakeStrip(service: service, size: size)
+            case .texasHoldem: NotchCapsuleTexasHoldemStrip(service: service, size: size)
             }
         } else {
             // Handed down, the wings stay as they were drawn while a strip
@@ -254,6 +255,7 @@ struct NotchView: View {
             case .calendar: NotchCalendarStrip(service: service, displayGeometry: geometry)
             case .music: NotchMusicStrip(service: service, displayGeometry: geometry, interactive: true)
             case .keepAwake: NotchKeepAwakeStrip(service: service, displayGeometry: geometry)
+            case .texasHoldem: NotchTexasHoldemStrip(service: service, displayGeometry: geometry)
             }
         }
     }
@@ -597,6 +599,7 @@ struct NotchView: View {
             // here would replace.
             case .tools: QuickLauncherView(notchSize: pageSize)
             case .scratchpad: NotchScratchpadView(service: service)
+            case .texasHoldem: NotchTexasHoldemView(service: service, size: pageSize)
             case .agents: NotchAgentsView(size: pageSize)
             case .watch: NotchWatchView(size: pageSize)
             }
@@ -832,6 +835,7 @@ extension NotchModule: PanelOrderItem {
         case .system: return FeatureStrings.notch(language).system
         case .tools: return FeatureStrings.notch(language).tools
         case .scratchpad: return FeatureStrings.scratchpad(language).pageTitle
+        case .texasHoldem: return FeatureStrings.texasHoldem(language).title
         case .agents: return FeatureStrings.notchAgents(language).title
         case .watch: return FeatureStrings.notchWatch(language).title
         }

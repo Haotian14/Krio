@@ -12,7 +12,7 @@ import SwiftUI
 private typealias CapsuleLayout = NotchCapsuleLayout
 
 /// One row between the capsule's round ends, centred in the menu bar.
-private struct NotchCapsuleRow<Content: View>: View {
+struct NotchCapsuleRow<Content: View>: View {
     let size: CGSize
     let geometry: NotchGeometry
     var leading = CapsuleLayout.endPadding
@@ -429,7 +429,7 @@ private struct NotchCapsuleCompanionMark: View {
                     NotchCapsuleCalendarStrip.clockMark(countdown, now: context.date)
                 }
             }
-        case .timer, .keepAwake, .watch:
+        case .timer, .keepAwake, .watch, .texasHoldem:
             EmptyView()
         }
     }

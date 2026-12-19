@@ -538,7 +538,7 @@ struct NotchSettings: View {
         case .watch:
             NotchWatchSettingsControls()
                 .toggleStyle(TrailingSwitchToggleStyle())
-        case .mixer, .system, .tools:
+        case .mixer, .system, .tools, .texasHoldem:
             EmptyView()
         }
     }
@@ -875,6 +875,7 @@ struct NotchSettings: View {
         case .camera: return .cameraPreview
         case .downloads: return .notchDownloads
         case .scratchpad: return .scratchpad
+        case .texasHoldem: return .texasHoldem
         case .agents: return .notchAgents
         case .watch: return .notchWatch
         }

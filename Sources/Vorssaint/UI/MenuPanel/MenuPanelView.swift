@@ -581,7 +581,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
     // are migrated once without disturbing the rest of the user's layout.
     case screenshot, quickLauncher, appUpdates, cleaner, homebrew, media, clipboard, windowLayout,
          uninstaller, cleanURL, cleaning, screenOCR, colorPicker, cameraPreview, scratchpad,
-         commandBar, screenRecorder, portManager
+         commandBar, screenRecorder, portManager, texasHoldem
 
     var id: String { rawValue }
 
@@ -607,6 +607,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
         case .scratchpad: return .scratchpad
         case .commandBar: return .commandBar
         case .portManager: return .portManager
+        case .texasHoldem: return .texasHoldem
         }
     }
 }
@@ -643,6 +644,7 @@ struct UtilitiesSection: View {
     @AppStorage(DefaultsKey.panelUtilityCommandBar) private var showCommandBar = true
     @AppStorage(DefaultsKey.panelUtilityScreenRecorder) private var showScreenRecorder = true
     @AppStorage(DefaultsKey.panelUtilityPortManager) private var showPortManager = true
+    @AppStorage(DefaultsKey.panelUtilityTexasHoldem) private var showTexasHoldem = true
     @ObservedObject private var recorder = ScreenRecorderService.shared
     @AppStorage(DefaultsKey.clipboardHistoryEnabled) private var clipboardEnabled = false
     @AppStorage(DefaultsKey.panelUtilityOrder) private var utilityOrderRaw = ""
@@ -807,6 +809,7 @@ struct UtilitiesSection: View {
         case .screenshot: return showScreenshot
         case .screenRecorder: return showScreenRecorder
         case .portManager: return showPortManager
+        case .texasHoldem: return showTexasHoldem
         }
     }
 
@@ -1043,6 +1046,20 @@ struct UtilitiesSection: View {
                                         CommandBarService.shared.show()
                                     }
                                 })
+        case .texasHoldem:
+            let strings = FeatureStrings.texasHoldem(l10n.language)
+            UtilityActionButton(title: strings.title,
+                                caption: strings.panelCaption,
+                                systemImage: AppFeature.texasHoldem.symbolName,
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showTexasHoldem,
+                                action: {
+                                    appDelegate()?.closePopover()
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                                        TexasHoldemService.shared.show()
+                                    }
+                                })
         case .portManager:
             UtilityActionButton(title: FeatureStrings.portManager(l10n.language).title,
                                 caption: FeatureStrings.portManager(l10n.language).listeningCaption,
@@ -1128,6 +1145,7 @@ struct UtilitiesSection: View {
         showQuickLauncher = true
         showCommandBar = true
         showPortManager = true
+        showTexasHoldem = true
     }
 
     private func grantAccessibility() {

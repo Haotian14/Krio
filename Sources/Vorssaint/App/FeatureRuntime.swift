@@ -403,6 +403,11 @@ final class FeatureRuntime: ObservableObject {
             if AppFeature.notch.isAvailable { NotchService.shared.syncWithPreferences() }
         },
         .scratchpad: { ScratchpadService.shared.syncWithPreferences() },
+        .texasHoldem: {
+            if !AppFeature.texasHoldem.isAvailable {
+                MainActor.assumeIsolated { TexasHoldemService.shared.hide() }
+            }
+        },
         .commandBar: { CommandBarService.shared.syncWithPreferences() },
         .cleaner: {
             CleanerScheduler.shared.syncWithPreferences()
